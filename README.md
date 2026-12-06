@@ -41,3 +41,21 @@ The workflow is functional, but generated plans, drafts, and edits are held in f
 - Add generation controls, such as writing-style preferences and choosing which profile experiences or projects to emphasize.
 - Continue improving usability and accessibility across the profile and application workflow.
 - Add authentication and authorization to support multiple users and potential deployment of the app.
+
+## Notes for Development
+
+### Backend Startup
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+### Frontend Startup
+```bash
+cd frontend
+npm install
+npm run dev
+```
