@@ -118,6 +118,39 @@ class ProjectResponse(ProjectCreate):
     profile_id: int
 
 
+# Volunteering Models
+class Volunteering(_PatchModel):
+    _non_nullable_fields = ("title", "organization", "start_date")
+
+    title: RequiredText | None = None
+    organization: RequiredText | None = None
+    location: OptionalText | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    description: OptionalText | None = None
+
+    @model_validator(mode="after")
+    def validate_date_order(self):
+        if (
+            self.start_date is not None
+            and self.end_date is not None
+            and self.end_date < self.start_date
+        ):
+            raise ValueError("end_date must be on or after start_date")
+        return self
+
+
+class VolunteeringCreate(Volunteering):
+    title: RequiredText
+    organization: RequiredText
+    start_date: date
+
+
+class VolunteeringResponse(VolunteeringCreate):
+    volunteering_id: int
+    profile_id: int
+
+
 # Skill Models
 class Skill(_PatchModel):
     _non_nullable_fields = ("name",)

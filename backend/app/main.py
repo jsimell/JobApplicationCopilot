@@ -10,6 +10,7 @@ from app.routers.profiles import (
     projects,
     skills,
     users,
+    volunteering,
     work_experiences,
 )
 
@@ -32,6 +33,7 @@ app.include_router(projects.router)
 app.include_router(skills.router)
 app.include_router(languages.router)
 app.include_router(hobbies.router)
+app.include_router(volunteering.router)
 app.include_router(project_skills.router)
 app.include_router(applications.router)
 

@@ -57,6 +57,35 @@ RESOURCE_CASES = [
     ),
     pytest.param(
         {
+            "name": "volunteering",
+            "id_field": "volunteering_id",
+            "fields": [
+                "title", "organization", "location", "start_date", "end_date",
+                "description",
+            ],
+            "required_fields": ["title", "organization", "start_date"],
+            "all_payload": {
+                "title": "Community tutor",
+                "organization": "Local Library",
+                "location": "Remote",
+                "start_date": "2020-01-02",
+                "end_date": "2023-04-05",
+                "description": "Helped students with reading",
+            },
+            "update_field": "title",
+            "update_value": "Senior community tutor",
+            "second_update": {
+                "organization": "Updated Library",
+                "location": "London",
+            },
+            "nullable_field": "location",
+            "empty_string_field": "description",
+            "invalid_type_field": "title",
+        },
+        id="volunteering",
+    ),
+    pytest.param(
+        {
             "name": "projects",
             "id_field": "project_id",
             "fields": [
@@ -522,6 +551,7 @@ def test_2_2_2_get_existing_profile_by_id(
         "summary": profile["summary"],
         "career_goals_description": profile["career_goals_description"],
         "work_experiences": [],
+        "volunteering": [],
         "degrees": [],
         "projects": [],
         "skills": [],
@@ -552,6 +582,7 @@ def test_get_profile_object_includes_associated_data(
     data = response.json()
     assert data["profile_id"] == profile["profile_id"]
     assert data["work_experiences"][0]["title"] == children["work_experiences"]["title"]
+    assert data["volunteering"][0]["title"] == children["volunteering"]["title"]
     assert data["degrees"][0]["title"] == children["degrees"]["title"]
     assert data["projects"][0]["title"] == project["title"]
     assert data["projects"][0]["skills"] == [
@@ -1000,6 +1031,7 @@ def test_patch_child_rejects_null_required_fields(
     ("resource_name", "text_fields"),
     [
         ("work_experiences", ("title", "company")),
+        ("volunteering", ("title", "organization")),
         ("projects", ("title",)),
         ("degrees", ("title", "school")),
         ("skills", ("name",)),
@@ -1031,6 +1063,7 @@ def test_child_create_rejects_blank_required_text_without_writing(
     ("resource_name", "text_fields"),
     [
         ("work_experiences", ("title", "company")),
+        ("volunteering", ("title", "organization")),
         ("projects", ("title",)),
         ("degrees", ("title", "school")),
         ("skills", ("name",)),
@@ -1066,6 +1099,8 @@ def test_child_patch_rejects_blank_required_text_without_writing(
     ("resource_name", "field", "too_long"),
     [
         ("work_experiences", "description", "x" * 20_001),
+        ("volunteering", "description", "x" * 20_001),
+        ("volunteering", "organization", "x" * 501),
         ("projects", "url", "x" * 2_049),
         ("degrees", "additional_information", "x" * 20_001),
         ("skills", "name", "x" * 501),
@@ -1131,6 +1166,54 @@ def test_work_experience_patch_rejects_date_order_against_stored_value(
     persisted = _fetch_one(
         "SELECT start_date, end_date FROM work_experiences "
         "WHERE work_experience_id = %s",
+        (record_id,),
+    )
+    assert persisted is not None
+    assert persisted["start_date"].isoformat() == child_record["start_date"]
+    assert persisted["end_date"].isoformat() == child_record["end_date"]
+
+
+def test_volunteering_create_rejects_end_before_start(
+    client: TestClient,
+    profile: dict[str, Any],
+) -> None:
+    response = client.post(
+        f"/profiles/{profile['profile_id']}/volunteering",
+        json={
+            "title": "Community tutor",
+            "organization": "Local Library",
+            "start_date": "2023-01-01",
+            "end_date": "2022-12-31",
+        },
+    )
+
+    assert response.status_code == 422
+    assert client.get(
+        f"/profiles/{profile['profile_id']}/volunteering"
+    ).json() == []
+
+
+def test_volunteering_patch_rejects_date_order_against_stored_value(
+    client: TestClient,
+    profile: dict[str, Any],
+) -> None:
+    response = client.post(
+        f"/profiles/{profile['profile_id']}/volunteering",
+        json=RESOURCE_BY_NAME["volunteering"]["all_payload"],
+    )
+    assert response.status_code == 201
+    child_record = response.json()
+
+    record_id = child_record["volunteering_id"]
+    response = client.patch(
+        f"/volunteering/{record_id}",
+        json={"start_date": "2024-01-01"},
+    )
+
+    assert response.status_code == 422
+    persisted = _fetch_one(
+        "SELECT start_date, end_date FROM volunteering "
+        "WHERE volunteering_id = %s",
         (record_id,),
     )
     assert persisted is not None
@@ -1455,7 +1538,7 @@ def test_5_2_deleting_project_cascades_project_skill_association(
     ) is None
 
 
-def test_5_3_profile_deletion_cascades_all_six_child_tables(
+def test_5_3_profile_deletion_cascades_all_seven_child_tables(
     client: TestClient,
     profile: dict[str, Any],
     child_factory: Callable[..., dict[str, Any]],
@@ -1469,6 +1552,7 @@ def test_5_3_profile_deletion_cascades_all_six_child_tables(
 
     table_ids = {
         "work_experiences": "work_experience_id",
+        "volunteering": "volunteering_id",
         "projects": "project_id",
         "degrees": "degree_id",
         "skills": "skill_id",

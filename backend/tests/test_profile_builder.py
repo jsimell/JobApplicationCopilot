@@ -47,6 +47,19 @@ def test_get_profile_object_assembles_profile_and_related_records(monkeypatch):
     )
     monkeypatch.setattr(
         database,
+        "get_volunteering_experiences",
+        lambda profile_id: [
+            {
+                "volunteering_id": 15,
+                "profile_id": profile_id,
+                "title": "Community tutor",
+                "organization": "Local Library",
+                "start_date": date(2023, 5, 1),
+            }
+        ],
+    )
+    monkeypatch.setattr(
+        database,
         "get_projects",
         lambda profile_id: [
             {
@@ -90,6 +103,13 @@ def test_get_profile_object_assembles_profile_and_related_records(monkeypatch):
                 "title": "Engineer",
                 "company": "Example Co.",
                 "start_date": "2022-01-01",
+            }
+        ],
+        "volunteering": [
+            {
+                "title": "Community tutor",
+                "organization": "Local Library",
+                "start_date": "2023-05-01",
             }
         ],
         "degrees": [

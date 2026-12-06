@@ -34,6 +34,10 @@ def get_profile_object(profile_id: int) -> dict | None:
             _without_database_ids(item)
             for item in database.get_work_experiences(profile_id)
         ],
+        "volunteering": [
+            _without_database_ids(item)
+            for item in database.get_volunteering_experiences(profile_id)
+        ],
         "degrees": [
             _without_database_ids(item)
             for item in database.get_degrees(profile_id)

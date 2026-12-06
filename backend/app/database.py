@@ -269,6 +269,68 @@ def update_project(project_id: int, **fields):
     return execute_query(query, (*fields.values(), project_id))
 
 
+# Volunteering Functions
+def create_volunteering_experience(
+    profile_id: int,
+    title: str,
+    organization: str,
+    location: str | None,
+    start_date: date,
+    end_date: date | None,
+    description: str | None,
+):
+    return execute_query("""
+                INSERT INTO volunteering (profile_id, title, organization, location, start_date, end_date, description)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                RETURNING volunteering_id, profile_id, title, organization, location, start_date, end_date, description;
+                """, (profile_id, title, organization, location, start_date, end_date, description)
+    )
+
+
+def get_volunteering_experiences(profile_id: int):
+    return execute_query_all(
+        """
+        SELECT * FROM volunteering
+        WHERE profile_id = %s
+        ORDER BY
+            end_date IS NULL DESC,
+            end_date DESC NULLS LAST,
+            start_date DESC NULLS LAST;
+        """, (profile_id,)
+    )
+
+
+def get_volunteering_experience(volunteering_id: int):
+    return execute_query(
+        """SELECT * FROM volunteering WHERE volunteering_id = %s;""",
+        (volunteering_id,),
+    )
+
+
+def delete_volunteering(volunteering_id: int):
+    return execute_query(
+        """DELETE FROM volunteering WHERE volunteering_id = %s
+           RETURNING volunteering_id;""",
+        (volunteering_id,),
+    )
+
+
+def update_volunteering(volunteering_id: int, **fields):
+    assignments = sql.SQL(", ").join(
+        sql.SQL("{} = %s").format(sql.Identifier(column))
+        for column in fields
+    )
+
+    query = sql.SQL("""
+        UPDATE volunteering
+        SET {}
+        WHERE volunteering_id = %s
+        RETURNING *;
+    """).format(assignments)
+
+    return execute_query(query, (*fields.values(), volunteering_id))
+
+
 # Skills Functions
 def create_skill(profile_id: int, name: str, proficiency: str | None):
     return execute_query("""

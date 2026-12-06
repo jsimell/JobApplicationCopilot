@@ -30,7 +30,7 @@ The project serves two main purposes:
 
 ## Current Status & Next Steps
 
-The application supports career profile management and a complete, three-step AI-assisted application drafting workflow. Users can enter a job advertisement, optionally provide guidance about what to emphasize, review and edit an AI-generated application plan, then generate, edit, and export an application draft. The profile includes basic information, education, work experience, skills, projects, languages, and hobbies.
+The application supports career profile management and a complete, three-step AI-assisted application drafting workflow. Users can enter a job advertisement, optionally provide guidance about what to emphasize, review and edit an AI-generated application plan, then generate, edit, and export an application draft. The profile includes basic information, education, work experience, volunteering, skills, projects, languages, and hobbies.
 
 The workflow is functional, but generated plans, drafts, and edits are held in frontend state rather than persisted between page reloads or separate visits. The application editor's chat area is a placeholder; conversational refinement is not implemented. The database already has tables for application sessions and messages, but the workflow does not yet use them. The backend includes request validation, AI-provider error handling, database migrations, and automated tests. Authentication and authorization for public multi-user use are not implemented.
 
