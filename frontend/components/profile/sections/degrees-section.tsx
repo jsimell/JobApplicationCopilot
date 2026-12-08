@@ -35,7 +35,7 @@ export function DegreesSection({
       id="degrees"
       icon={GraduationCap}
       title="Education"
-      description="Degrees, diplomas, and academic programs, most recent first."
+      description="Degrees, diplomas, and academic programs you have completed or are currently pursuing."
     >
       <EntryList
         sectionKey="degrees"

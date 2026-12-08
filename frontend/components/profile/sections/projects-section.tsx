@@ -40,7 +40,7 @@ export function ProjectsSection({
       id="projects"
       icon={FolderKanban}
       title="Projects"
-      description="Side projects, open source, and notable work initiatives, most recent first."
+      description="Any additional projects you have worked on, such as personal or open-source projects."
     >
       <EntryList
         sectionKey="projects"

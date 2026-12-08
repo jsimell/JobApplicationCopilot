@@ -43,7 +43,7 @@ export function WorkSection({
       id="work_experiences"
       icon={Briefcase}
       title="Work Experience"
-      description="Roles you have held, most recent first."
+      description="Your professional work history."
     >
       <EntryList
         sectionKey="work_experiences"

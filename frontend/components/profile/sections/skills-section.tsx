@@ -107,7 +107,7 @@ export function SkillsSection({
       id="skills"
       icon={Sparkles}
       title="Skills"
-      description="Click a skill to set your proficiency. Changes save automatically."
+      description="Add skills you have and optionally set your proficiency level for each by clicking on them."
       meta={
         <>
           {sync === 'saving' && (

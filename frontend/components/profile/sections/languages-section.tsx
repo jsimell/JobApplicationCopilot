@@ -24,7 +24,7 @@ export function LanguagesSection({
       id="languages"
       icon={Languages}
       title="Languages"
-      description="Languages you speak and how well."
+      description="Languages you speak and their proficiency levels."
     >
       <EntryList
         sectionKey="languages"
