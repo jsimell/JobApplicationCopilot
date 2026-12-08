@@ -6,6 +6,7 @@ import type {
   Language,
   Project,
   Skill,
+  Volunteering,
   WorkExperience,
 } from '../components/shared/types'
 import { getApiBaseUrl } from './api-config'
@@ -15,6 +16,7 @@ type ApiHobby = Omit<Hobby, 'id'> & { hobby_id: number }
 type ApiLanguage = Omit<Language, 'id'> & { language_id: number }
 type ApiProject = Omit<Project, 'id' | 'skill_ids'> & { project_id: number }
 type ApiSkill = Omit<Skill, 'id'> & { skill_id: number }
+type ApiVolunteering = Omit<Volunteering, 'id'> & { volunteering_id: number }
 type ApiWorkExperience = Omit<WorkExperience, 'id'> & { work_experience_id: number }
 type ApiProjectSkill = { project_id: number; skill_id: number }
 type ApiUser = { user_id: string }
@@ -103,9 +105,10 @@ export async function fetchCareerProfile(profileId: number): Promise<CareerProfi
     headline: apiBasicDetails.headline ?? '',
   }
 
-  const [degrees, workExperiences, skills, projects, languages, hobbies] = await Promise.all([
+  const [degrees, workExperiences, volunteering, skills, projects, languages, hobbies] = await Promise.all([
     getJson<ApiDegree[]>(baseUrl, `${profilePath}/degrees`),
     getJson<ApiWorkExperience[]>(baseUrl, `${profilePath}/work_experiences`),
+    getJson<ApiVolunteering[]>(baseUrl, `${profilePath}/volunteering`),
     getJson<ApiSkill[]>(baseUrl, `${profilePath}/skills`),
     getJson<ApiProject[]>(baseUrl, `${profilePath}/projects`),
     getJson<ApiLanguage[]>(baseUrl, `${profilePath}/languages`),
@@ -124,6 +127,10 @@ export async function fetchCareerProfile(profileId: number): Promise<CareerProfi
     work_experiences: workExperiences.map(({ work_experience_id, ...experience }) => ({
       ...experience,
       id: work_experience_id,
+    })),
+    volunteering: volunteering.map(({ volunteering_id, ...experience }) => ({
+      ...experience,
+      id: volunteering_id,
     })),
     skills: skills.map(({ skill_id, ...skill }) => ({ ...skill, id: skill_id })),
     projects: projects.map(({ project_id, ...project }, index) => ({
@@ -186,6 +193,7 @@ export async function createCurrentCareerProfile(input: CreateProfileInput): Pro
     },
     degrees: [],
     work_experiences: [],
+    volunteering: [],
     skills: [],
     projects: [],
     languages: [],
@@ -280,6 +288,27 @@ export async function deleteWorkExperience(workExperienceId: number): Promise<vo
         method: 'DELETE',
     })
 }   
+
+export async function createOrUpdateVolunteering(
+  profileId: number,
+  volunteering: Volunteering,
+): Promise<Volunteering> {
+  const { id, profile_id, ...body } = volunteering
+  const savedExperience = await createOrUpdateResource<ApiVolunteering>(
+    `/profiles/${profileId}/volunteering`,
+    `/volunteering/${id}`,
+    id,
+    body,
+  )
+  const { volunteering_id, ...savedFields } = savedExperience
+  return { ...savedFields, id: volunteering_id }
+}
+
+export async function deleteVolunteering(volunteeringId: number): Promise<void> {
+  await requestNoContent(getApiBaseUrl(), `/volunteering/${volunteeringId}`, {
+    method: 'DELETE',
+  })
+}
 
 export async function createOrUpdateSkill(profileId: number, skill: Skill): Promise<Skill> {
   const { id, profile_id, ...body } = skill

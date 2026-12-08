@@ -75,6 +75,7 @@ export const sampleProfile: CareerProfile = {
       description: 'Created Tableau dashboards for grid operations and automated weekly reporting with Python.',
     },
   ],
+  volunteering: [],
   skills: [
     { id: 1, profile_id: PROFILE_ID, name: 'Python', proficiency: 'Expert' },
     { id: 2, profile_id: PROFILE_ID, name: 'SQL', proficiency: 'Expert' },

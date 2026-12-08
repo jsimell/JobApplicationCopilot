@@ -15,12 +15,14 @@ import { HobbiesSection } from "./sections/hobbies-section";
 import { LanguagesSection } from "./sections/languages-section";
 import { ProjectsSection } from "./sections/projects-section";
 import { SkillsSection } from "./sections/skills-section";
+import { VolunteeringSection } from "./sections/volunteering-section";
 import { WorkSection } from "./sections/work-section";
 import { Button, Field, TextArea, TextInput, orNull } from "./ui";
 import { SectionCard } from "./section-card";
 import type {
   CareerProfile,
   WorkExperience,
+  Volunteering,
   Skill,
   Degree,
   Project,
@@ -32,6 +34,7 @@ import {
   updateBasicDetails,
   createOrUpdateDegree,
   createOrUpdateWorkExperience,
+  createOrUpdateVolunteering,
   createOrUpdateSkill,
   createOrUpdateProject,
   createOrUpdateLanguage,
@@ -39,6 +42,7 @@ import {
   deleteSkill,
   deleteDegree,
   deleteWorkExperience,
+  deleteVolunteering,
   deleteProject,
   deleteLanguage,
   deleteHobby,
@@ -50,6 +54,7 @@ const NAV = [
   { id: "work_experiences", label: "Experience" },
   { id: "skills", label: "Skills" },
   { id: "projects", label: "Projects" },
+  { id: "volunteering", label: "Volunteering" },
   { id: "languages", label: "Languages" },
   { id: "hobbies", label: "Hobbies" },
 ];
@@ -321,6 +326,17 @@ export function ProfilePanel({
     }
 
     return createOrUpdateWorkExperience(profileId, workExperience);
+  };
+
+  const saveVolunteering = async (
+    volunteering: Volunteering,
+  ): Promise<Volunteering> => {
+    const profileId = profile?.basic_details.profile_id;
+    if (profileId === undefined) {
+      throw new Error("Cannot save a volunteering experience before the profile is loaded.");
+    }
+
+    return createOrUpdateVolunteering(profileId, volunteering);
   };
 
   const saveProject = async (project: Project): Promise<Project> => {
@@ -668,6 +684,13 @@ export function ProfilePanel({
                 onSave={saveProject}
                 onDelete={(projectId) => deleteProject(projectId)}
                 skills={profile.skills}
+              />
+              <VolunteeringSection
+                profileId={profileId}
+                items={profile.volunteering}
+                onChange={set("volunteering")}
+                onSave={saveVolunteering}
+                onDelete={(volunteeringId) => deleteVolunteering(volunteeringId)}
               />
               <LanguagesSection
                 profileId={profileId}

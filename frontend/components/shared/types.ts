@@ -48,6 +48,18 @@ export interface WorkExperience {
   description: string | null
 }
 
+/** `volunteering` table. */
+export interface Volunteering {
+  id: number
+  profile_id: number
+  title: string
+  organization: string
+  location: string | null
+  start_date: DateValue | null
+  end_date: DateValue | null
+  description: string | null
+}
+
 /** `languages` table. */
 export interface Language {
   id: number
@@ -82,6 +94,7 @@ export interface CareerProfile {
   basic_details: BasicDetails
   degrees: Degree[]
   work_experiences: WorkExperience[]
+  volunteering: Volunteering[]
   skills: Skill[]
   projects: Project[]
   languages: Language[]
