@@ -73,7 +73,7 @@ function TopBar({ fullName }: { fullName: string | null }) {
 function Brand() {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
-      <Image src={appLogo} alt="" aria-hidden="true" className="size-8 shrink-0 rounded-lg object-cover" />
+      <Image src={appLogo} alt="" aria-hidden="true" loading="eager" className="size-8 shrink-0 rounded-lg object-cover" />
       <p className="truncate text-sm font-semibold tracking-tight text-primary">Job Application Copilot</p>
     </div>
   )
